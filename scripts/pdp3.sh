@@ -58,7 +58,7 @@ readonly USECACHE=YES
 readonly USERTS=YES
 
 readonly SCRIPT_NAME="pdp3"
-readonly VERSION_NUM="3.2.13"
+readonly VERSION_NUM="3.2.14"
 
 ######################################################################
 ##                     System-specific Command                      ##
