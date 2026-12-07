@@ -133,7 +133,7 @@ program tedit
 !! number of day boundaries
   mday = int(fjd1 + 1.d-9) - int(fjd0)
   if (mday .le. 1) mday = 1
-  allocate (atrunc_dbd(1:mday), stat=ierr)
+  allocate (atrunc_dbd(1:nday + 1), stat=ierr)
 !
 !! allocate global arrays
   allocate (ti(1:nepo), stat=ierr)
