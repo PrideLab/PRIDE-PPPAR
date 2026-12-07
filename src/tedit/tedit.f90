@@ -80,7 +80,7 @@ program tedit
   real*8, pointer :: xt(:), yt(:), zt(:)
   real*4, pointer :: vel(:, :)
   real*8        t_first_in_rinex, t_last_in_rinex
-  real*8        fjd0, fjd1, overlap_sec, tmp_session
+  real*8        fjd0, fjd1, overlap_sec, tmp_session, seg_start, seg_end
   real*8        ll_docb(4), wl_docb, nl_docb,ratio
   logical*1, pointer :: atrunc_dbd(:)
 ! for one or single difference
@@ -173,8 +173,13 @@ program tedit
     mepo = nint(tmp_session/interval) + 1
 
     ! number of day boundaries in this session
-    mday = int((sstart + tmp_session + 1.d-3)/864.d2) - int(sstart/864.d2)
-    if (mday .le. 1) mday = 1
+    if (kday .eq. 1) then
+      seg_start = fjd0
+    else
+      seg_start = fjd0 + sstart/864.d2
+    end if
+    seg_end = seg_start + tmp_session/864.d2
+    mday = int(seg_end + 1.d-3/864.d2) - int(seg_start)
 
     ! allocate temporary arrays
     allocate (xt(1:mepo),    stat=ierr)
