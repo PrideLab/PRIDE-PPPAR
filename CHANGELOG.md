@@ -2,7 +2,7 @@
 
 ## PRIDE PPP-AR version 3.2.14
 
-### 2026-12-07 (v3.2.14)
+### 2026-12-09 (v3.2.14)
 * `tedit`: Fix a problem on multi-day processing
 
 ### 2026-11-01 (v3.2.13)
