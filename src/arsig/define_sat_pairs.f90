@@ -78,6 +78,7 @@ subroutine define_sat_pairs(ACF, AS, ASD)
       ASD(AS%nsd)%id = 2                         ! wide-lane not fixed
       ASD(AS%nsd)%ipt(1) = im                    ! pointer to un-differenced ambiguity in the station
       ASD(AS%nsd)%ipt(2) = in
+      ASD(AS%nsd)%arc = (/im, in/)
       ASD(AS%nsd)%rwl = AS%xrwl(im) - AS%xrwl(in)
       ASD(AS%nsd)%swl = dsqrt(AS%xswl(im)**2 + AS%xswl(in)**2)
       ASD(AS%nsd)%iepc(1) = j

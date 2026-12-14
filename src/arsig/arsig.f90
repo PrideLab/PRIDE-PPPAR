@@ -53,6 +53,8 @@ program arsig
   end do
 !
 !! read one-way ambiguities
+  AS%nspan = 0
+  AS%rckrefsys = ' '
   if (ACF%lsearch) then
     call read_invnormal(ACF, PM, QN, AS)
   else

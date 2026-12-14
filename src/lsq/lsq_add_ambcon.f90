@@ -48,18 +48,22 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
 ! local
   logical*1     lfirst, lexist
   integer*4     i0, i, j, ipar, ierr, lfn
+  integer*4     prn_number
   integer*4     jdw, jdx, iy(2), imon(2), id(2), ih(2), im(2)
-  integer*4     ir, ic, ix(2), ip(2)
+  integer*4     ir, ic, ix(2), ip(2), nterm
   real*8        is(2), iwl, rnl, sodw, sodx, ini(2), bc, op(2), weight
   real*8        f1(MAXSYS), f2(MAXSYS), rg(MAXSYS), c1(MAXSYS), c2(MAXSYS)
   character*3   isat, jsat
+  character*1   sys
   character*2   ctyp
   character*4   cname
+  character*32  skip_reason
   character*256 line
 ! function called
   integer*4     get_valid_unit
   integer*4     pointer_string
   integer*4     modified_julday
+  integer*4     bds_system_class
   real*8        timdif
 
   data lfirst, lexist/.true., .false./, op/1.d0, -1.d0/, weight/1.d10/
@@ -79,13 +83,14 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
 !! read header
       read (lfn, '(a)') line
       read (line(41:), '(a4)') cname
+      ctyp = ' '
       do while (index(line, 'END OF HEADER') .eq. 0)
         if (index(line, 'TYPE OF CONSTRAINT') .ne. 0) then
           ctyp = line(5:6)
         end if
         read (lfn, '(a)') line
       end do
-      if (cname .ne. SITE%name .or. ctyp .ne. 'SD') then
+      if (cname .ne. SITE%name .or. (ctyp .ne. 'SD' .and. ctyp .ne. 'UD')) then
         lexist = .false.
         close (lfn)
         return
@@ -109,11 +114,29 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
 
 10 continue
   read (lfn, '(a)', end=100, err=100) line
-  if (line(1:1) .ne. ' ') goto 10
+  select case (line(1:1))
+  case (' ')
+    nterm = 2
+  case ('U')
+    if (ctyp .ne. 'UD') goto 200
+    nterm = 1
+  case default
+    goto 10
+  end select
   read (line, '(1x,2(a3,1x),2(i4,4i3,f10.6,1x),2f13.0)', err=200) isat, jsat, &
     iy(1), imon(1), id(1), ih(1), im(1), is(1), iy(2), imon(2), id(2), ih(2), im(2), is(2), iwl, rnl
   if (isat(1:1) .eq. 'R') goto 10
   i0 = index(GNSS_PRIO, isat(1:1))
+  if (i0 .eq. 0 .or. (nterm .eq. 1 .and. jsat .ne. ' ')) goto 200
+  if (nterm .eq. 1) then
+    ! Match the clock grouping in lsq_init when replaying a constraint file.
+    sys = isat(1:1)
+    if (sys .eq. 'C') then
+      read (isat(2:3), '(i2)', err=200) prn_number
+      if (bds_system_class(prn_number, LCF%jd0, nint(LCF%sod0)) .eq. 3) sys = '3'
+    end if
+    if (index(LCF%isbsys, sys) .ne. 0) goto 10
+  end if
 !
 !! time comaprison
   jdw = modified_julday(id(1), imon(1), iy(1))
@@ -121,16 +144,23 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
   jdx = modified_julday(id(2), imon(2), iy(2))
   sodx = ih(2)*3600.d0 + im(2)*60.d0 + is(2)
 !
-!! if time is outside required duration
-  if (timdif(LCF%jd0, LCF%sod0, jdw, sodw) .gt. 0.d0) then
-    jdw = LCF%jd0
-    sodw = LCF%sod0
+!! SD intervals may be clipped. A UD interval identifies an entire arc.
+  if (nterm .eq. 1) then
+    skip_reason = 'outside session or invalid span'
+    if (timdif(LCF%jd0, LCF%sod0, jdw, sodw) .gt. MAXWND .or. &
+        timdif(jdx, sodx, LCF%jd1, LCF%sod1) .gt. MAXWND .or. &
+        timdif(jdx, sodx, jdw, sodw) .le. 0.d0) goto 110
+  else
+    if (timdif(LCF%jd0, LCF%sod0, jdw, sodw) .gt. 0.d0) then
+      jdw = LCF%jd0
+      sodw = LCF%sod0
+    end if
+    if (timdif(jdx, sodx, LCF%jd1, LCF%sod1) .gt. 0.d0) then
+      jdx = LCF%jd1
+      sodx = LCF%sod1
+    end if
+    if (timdif(jdx, sodx, jdw, sodw) .le. 0.d0) goto 10
   end if
-  if (timdif(jdx, sodx, LCF%jd1, LCF%sod1) .gt. 0.d0) then
-    jdx = LCF%jd1
-    sodx = LCF%sod1
-  end if
-  if (timdif(jdx, sodx, jdw, sodw) .le. 0.d0) goto 10
 !
 !! check whether add new constraints
   if (timdif(jdx, sodx, jd, sod) .gt. MAXWND) then
@@ -140,11 +170,22 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
 !
 !! search corresponding one-way ambiguities in normal euation
   ix = 0
+  ip = 0
   do i = NM%nc + NM%np + 1, NM%imtx
     ipar = NM%iptp(i)
     if (PM(ipar)%pname(1:4) .ne. 'AMBC') cycle
     if (LCF%prn(PM(ipar)%psat) .ne. isat .and. LCF%prn(PM(ipar)%psat) .ne. jsat) cycle
     if ((PM(ipar)%ptbeg - jdw)*86400.d0 - sodw .gt. MAXWND .or. (PM(ipar)%ptend - jdx)*86400.d0 - sodx .lt. -MAXWND) cycle
+    if (nterm .eq. 1) then
+      ! The datum record identifies the observed span of one specific arc.
+      if (PM(ipar)%iobs .eq. 0) cycle
+      if (abs((PM(ipar)%ptime(1) - jdw)*86400.d0 - sodw) .gt. MAXWND) cycle
+      if (abs((PM(ipar)%ptime(2) - jdx)*86400.d0 - sodx) .gt. MAXWND) cycle
+      if (ix(1) .ne. 0) then
+        skip_reason = 'multiple matching arcs'
+        goto 110
+      end if
+    end if
     if (LCF%prn(PM(ipar)%psat) .eq. isat) then
       ix(1) = PM(ipar)%ipt
       ip(1) = ipar
@@ -156,18 +197,21 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
     end if
     if (ix(1) .ne. 0 .and. ix(2) .ne. 0) exit
   end do
-  if (ix(1) .eq. 0 .or. ix(2) .eq. 0) then
+  if (any(ix(1:nterm) .eq. 0)) then
+    if (nterm .eq. 1) then
+      skip_reason = 'no matching arc'
+      goto 110
+    end if
     write (*, '(a,1x,2(a3,1x),2(i4,4i3,f10.6,1x))') '***ERROR(lsq_add_ambcon): ambiguity not found ', &
       isat, jsat, iy(1), imon(1), id(1), ih(1), im(1), is(1), iy(2), imon(2), id(2), ih(2), im(2), is(2)
     call exit(1)
   end if
 !
 !! add constraint to normal equation
-  bc = iwl*c1(i0)/f1(i0)*VLIGHT - ini(1) + rnl*c2(i0)/f1(i0)*VLIGHT + ini(2)
-  do i = 1, 2
-    if (ix(i) .eq. 0) exit
-    do j = i, 2
-      if (ix(j) .eq. 0) exit
+  bc = iwl*c1(i0)/f1(i0)*VLIGHT - ini(1) + rnl*c2(i0)/f1(i0)*VLIGHT
+  if (nterm .eq. 2) bc = bc + ini(2)
+  do i = 1, nterm
+    do j = i, nterm
       ir = min(ix(i), ix(j))
       ic = max(ix(i), ix(j))
       NM%norx(ir, ic) = NM%norx(ir, ic) + op(i)*weight*op(j)
@@ -179,10 +223,13 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
   if (lfnobs .ne. 0) then
     write (lfncid) 'cn'
     i = pointer_string(LCF%nprn, LCF%prn, isat)
-    j = pointer_string(LCF%nprn, LCF%prn, jsat)
+    j = 0
+    if (nterm .eq. 2) j = pointer_string(LCF%nprn, LCF%prn, jsat)
     write (lfnobs) jdw, sodw, jdx, sodx, i, j, ip(1:2), bc, weight
   end if
-  if (isat(1:1) .eq. 'G') then
+  if (nterm .eq. 1) then
+    LCF%nconud = LCF%nconud + 1
+  elseif (isat(1:1) .eq. 'G') then
     LCF%nconG = LCF%nconG + 1
   elseif (isat(1:1) .eq. 'E') then
     LCF%nconE = LCF%nconE + 1
@@ -202,6 +249,11 @@ subroutine lsq_add_ambcon(lfncid, lfnobs, jd, sod, LCF, SITE, NM, PM, OB)
 
 100 continue
   return
+
+110 continue
+  LCF%nconud_skipped = LCF%nconud_skipped + 1
+  write (*, '(4a)') '###WARNING(lsq_add_ambcon): skipped UD datum (', trim(skip_reason), '): ', trim(line)
+  goto 10
 
 200 continue
   write (*, '(a,/,a)') '***ERROR(lsq_add_ambcon): read file ', trim(line)

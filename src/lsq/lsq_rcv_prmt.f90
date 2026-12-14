@@ -137,8 +137,13 @@ subroutine lsq_rcv_prmt(lfncid, lfnobs, lfnrem, lfnres, LCF, SITE, OB, NM, PM)
         jdr = jdx
         sodr = sodx
       end if
-      phase = phase - PM(ip(1))%xcor + PM(ip(2))%xcor
-      write (lfnres, '(a3,f20.15,d16.8,2x,2(i7,f10.2),2(1x,a3))') 'CST', phase, wphs, jdw, sodw, jdx, sodx, LCF%prn(i), LCF%prn(j)
+      phase = phase - PM(ip(1))%xcor
+      temprn = ' '
+      if (j .ne. 0) then
+        phase = phase + PM(ip(2))%xcor
+        temprn = LCF%prn(j)
+      end if
+      write (lfnres, '(a3,f20.15,d16.8,2x,2(i7,f10.2),2(1x,a3))') 'CST', phase, wphs, jdw, sodw, jdx, sodx, LCF%prn(i), temprn
       backspace lfnobs
     else if (cid .eq. 'de') then
       backspace lfnrem

@@ -613,6 +613,8 @@ program lsq
         PM(j)%xini + PM(j)%xcor, PM(j)%ptime(1:2), PM(j)%xswl, PM(j)%mele
     end do
     write (lfnneq) ((NM%norx(i, j), i=j, NM%imtx), j=1, NM%imtx)
+    if (LCF%rckrefsys .ne. ' ' .and. scan(trim(LCF%sys), trim(LCF%isbsys)) .ne. 0) &
+      write (lfnneq) 'REFERENCE CLOCK SYSTEM', LCF%rckrefsys
     close (lfnneq)
   end if
 !

@@ -34,7 +34,7 @@ subroutine read_ambiguity(ACF, AS)
   type(ambsit) AS
 !
 !! local
-  integer*4 i, j, lfn, ierr, isat
+  integer*4 i, j, lfn, ierr, isat, span_id
   character*3 iprn, prn(MAXSAT+20)
   real*8 t(2), elev, xamb, xrwl, xrms, xswl
   character*256 line
@@ -75,6 +75,8 @@ subroutine read_ambiguity(ACF, AS)
         endif
       enddo
       isat = i
+    elseif (line(61:) .eq. 'REFERENCE CLOCK SYSTEM') then
+      AS%rckrefsys = line(1:1)
     elseif (index(line, 'END OF HEADER') .ne. 0) then
       exit
     endif
@@ -86,6 +88,7 @@ subroutine read_ambiguity(ACF, AS)
     if (ierr .ne. 0) exit
     if (line(1:1) .eq. '*') cycle
     read (line, '(a4,2f22.6,2f18.10,2f9.4,f6.1)') iprn, xamb, xrwl, t(1:2), xrms, xswl, elev
+    call save_amb_span(ACF, AS, iprn, t, span_id)
     if (elev .le. ACF%cutoff .or. xswl*3.d0 .gt. 0.2d0 .or. (t(2) - t(1))*86400.d0 .lt. ACF%minsec_common) cycle
     if (pointer_string(ACF%nprn, ACF%prn, iprn) .eq. 0) then
       write (*, '(a,a3)') '***ERROR(read_ambiguity): satellite not exist ', iprn
@@ -99,6 +102,7 @@ subroutine read_ambiguity(ACF, AS)
       call exit(1)
     endif
     AS%isat(AS%now) = pointer_string(ACF%nprn, ACF%prn, iprn)
+    AS%span_id(AS%now) = span_id
     AS%xamb(AS%now) = xamb
     AS%xrwl(AS%now) = xrwl
     AS%xrms(AS%now) = xrms

@@ -39,7 +39,7 @@ subroutine get_arsig_args(ACF)
   character*3   iprn
   real*8        is, seslen
   character*20  sesfil
-  character*256 msg, key, ctrl
+  character*256 msg, key
 ! function called
   integer*4     get_valid_unit
   integer*4     modified_julday
@@ -185,6 +185,17 @@ subroutine get_arsig_args(ACF)
   msg = 'AI Ambiguity validation'
   key = findkey(lfn, msg, ' ')
   if (index(key, 'YES') .ne. 0) ACF%lambxgb = .true.
+
+!! Receiver-clock grouping for undifferenced ambiguity datums.
+  ACF%isbsys = 'NO'
+  ACF%rckmod = ' '
+  msg = 'ISB model'
+  key = findkey(lfn, msg, ' ')
+  if (key .ne. 'EMPTY') ACF%isbsys = trim(key)
+  msg = 'RCK model'
+  key = findkey(lfn, msg, ' ')
+  if (key .ne. 'EMPTY') ACF%rckmod = trim(key)
+  if (ACF%rckmod .eq. 'Default') ACF%rckmod = 'WNO'
 
   close (lfn)
   return

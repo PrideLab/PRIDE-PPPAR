@@ -43,7 +43,7 @@ subroutine lsq_init(LCF, SITE, OB, NM, PM)
 !
 !! local
   integer*4 isat, ipar, irow
-  integer*4 i, j, k, ic, ip, kpar, sec, refrck 
+  integer*4 i, j, k, ic, ip, kpar, sec
   character*4 sitename
   character*3 xyz, prnname
   character*2 htg, tmpsys
@@ -160,11 +160,12 @@ subroutine lsq_init(LCF, SITE, OB, NM, PM)
   end if
 !
 !! receiver clock offset
-  refrck = 0; tmpsys = ''
+  LCF%rckrefsys = ' '
+  tmpsys = ''
   do i = 1, 6
     if (index(LCF%sys, sys(i:i)) .ne. 0) then
       if (index(LCF%isbsys, sys(i:i)) .eq. 0)then
-        if(refrck.eq.0) refrck = i 
+        if (LCF%rckrefsys .eq. ' ') LCF%rckrefsys = sys(i:i)
         ip = ip + 1
         ipar = NM%nc + ip
         PM(ipar)%pname = 'RECCLK_'//sys(i:i)//'_'//trim(LCF%rckmod)
@@ -192,7 +193,7 @@ subroutine lsq_init(LCF, SITE, OB, NM, PM)
           endif
           if (tmpsys(1:1) .eq. sys(i:i)) then
             OB%ltog(OB%npar, isat) = ipar
-          else if (index(LCF%isbsys, tmpsys(1:1)) .ne. 0 .and. i.eq.refrck)then
+          else if (index(LCF%isbsys, tmpsys(1:1)) .ne. 0 .and. sys(i:i) .eq. LCF%rckrefsys) then
             OB%ltog(OB%npar, isat) = ipar 
           endif
         end do

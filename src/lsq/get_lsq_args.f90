@@ -234,6 +234,8 @@ subroutine get_lsq_args(LCF, SITE, OB, SAT, IM)
 !
 !! Ambiguity constraints
   LCF%nconG  = 0
+  LCF%nconud = 0
+  LCF%nconud_skipped = 0
   LCF%nconE  = 0
   LCF%nconC2 = 0
   LCF%nconC3 = 0
@@ -262,6 +264,7 @@ subroutine get_lsq_args(LCF, SITE, OB, SAT, IM)
   key = findkey(lfn, msg, ' ')
   if (key(1:5) .eq. 'EMPTY') goto 100
   LCF%rckmod = trim(key)
+  if (LCF%rckmod .eq. 'Default') LCF%rckmod = 'WNO'
 !
 !! Receiver ISB model
   msg = 'ISB model'

@@ -185,7 +185,13 @@ subroutine lsq_wrt_header(lfn, LCF, SITE, OB, write_file, write_posseq, write_co
       else
         write (lfn, '(a2,58x,a)') 'NO', 'AMB FIXING'
       end if
+      if (LCF%nconud + LCF%nconud_skipped .gt. 0) &
+        write (lfn, '(i6,54x,a)') LCF%nconud, 'UNDIF AMB DATUM CONSTRAINTS'
+      if (LCF%nconud_skipped .gt. 0) &
+        write (lfn, '(i6,54x,a)') LCF%nconud_skipped, 'UNDIF AMB DATUMS SKIPPED'
       if (write_file .eq. 'amb') then
+        if (LCF%rckrefsys .ne. ' ' .and. scan(trim(LCF%sys), trim(LCF%isbsys)) .ne. 0) &
+          write (lfn, '(a1,59x,a)') LCF%rckrefsys, 'REFERENCE CLOCK SYSTEM'
         write (lfn, '(i5,55x,a)') LCF%fcbnprn, '# OF AMB RESOLVABLE SAT'
         isat = 1
         do while (isat .le. LCF%fcbnprn)
@@ -465,6 +471,10 @@ subroutine lsq_wrt_header(lfn, LCF, SITE, OB, write_file, write_posseq, write_co
       else
         write (lfn, '(a2,58x,a)') 'NO', 'AMB FIXING'
       end if
+      if (LCF%nconud + LCF%nconud_skipped .gt. 0) &
+        write (lfn, '(i6,54x,a)') LCF%nconud, 'UNDIF AMB DATUM CONSTRAINTS'
+      if (LCF%nconud_skipped .gt. 0) &
+        write (lfn, '(i6,54x,a)') LCF%nconud_skipped, 'UNDIF AMB DATUMS SKIPPED'
       if (LCF%mhmuse) then
         write (lfn, '(a3,57x,a)') 'MHM', 'MULTIPATH MODEL'
       else

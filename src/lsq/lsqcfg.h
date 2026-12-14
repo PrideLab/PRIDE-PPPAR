@@ -14,6 +14,7 @@ type lsqcfg
 !
 !! parameter model
   character*15 rckmod, isbsys
+  character*1 rckrefsys
   character*15 ztdmod
   character*15 htgmod
 !
@@ -53,6 +54,7 @@ type lsqcfg
   character*3 fcbprn(MAXSAT)
   integer*4 fcbnprn
   integer*4 nconG, nconE, nconC2, nconC3, nconJ
+  integer*4 nconud, nconud_skipped
 !
 !! options
   integer*4 maxdel, minsav

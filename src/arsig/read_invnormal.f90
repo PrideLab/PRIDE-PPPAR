@@ -41,8 +41,10 @@ subroutine read_invnormal(ACF, PM, QN, AS)
   type(pest)    PM(1:*)
   type(invm)    QN
 ! local
-  integer*4     lfn, i0, i, j, isat, nprn, ierr
+  integer*4     lfn, i0, i, j, isat, nprn, ierr, span_id
   character*3   prn(MAXSAT)
+  character*1   refsys
+  character(len('REFERENCE CLOCK SYSTEM')) :: label
   real*8        xrwl, xswl, elev
   real*8        f1(MAXSYS)
   character*20  anttyp
@@ -93,6 +95,7 @@ subroutine read_invnormal(ACF, PM, QN, AS)
       QN%nxyz = QN%nxyz + 1
       cycle
     end if
+    call save_amb_span(ACF, AS, prn(isat), PM(i)%ptime, span_id)
     PM(i)%psat = pointer_string(ACF%nprn, ACF%prn, prn(isat))
     if (PM(i)%psat .eq. 0) then
       write (*, '(a,a3)') '***ERROR(read_invnormal): satellite not exist ', prn(isat)
@@ -105,6 +108,7 @@ subroutine read_invnormal(ACF, PM, QN, AS)
       call exit(1)
     end if
     AS%isat(AS%now) = PM(i)%psat
+    AS%span_id(AS%now) = span_id
     i0 = index(GNSS_PRIO, ACF%prn(PM(i)%psat)(1:1))
     PM(i)%xest = PM(i)%xest*f1(i0)/VLIGHT
     AS%xamb(AS%now) = PM(i)%xest
@@ -119,6 +123,10 @@ subroutine read_invnormal(ACF, PM, QN, AS)
 !! read inversed normal matrix
   QN%invx(1:QN%ntot, 1:QN%ntot) = 0.d0
   read (lfn) ((QN%invx(i, j), i=j, QN%ntot), j=1, QN%ntot)   ! lower part
+  read (lfn, iostat=ierr) label, refsys
+  if (ierr .eq. 0) then
+    if (label .eq. 'REFERENCE CLOCK SYSTEM') AS%rckrefsys = refsys
+  end if
   close (lfn)
   return
 
