@@ -1,6 +1,6 @@
 ![pridelab.icon](https://github.com/PrideLab/PRIDE-PPPAR/blob/master/doc/PRIDE.png)
 
-## PRIDE-PPPAR ver. 3.2.14 (last updated on 2026-12-09)
+## PRIDE-PPPAR ver. 3.3.0 (last updated on 2026-12-14)
 
 PRIDE PPP-AR originates in Dr. Maorong Ge’s efforts on PPP-AR and later developed and improved by Dr. Jianghui Geng's team. It is an open-source software package which is based on many GNSS professionals’ collective work in GNSS Research Center, Wuhan University. We would like to thank them all for their brilliant contributions to this software. 
 
@@ -22,7 +22,7 @@ Relevant publications are
 * Geng J, Zhang H, Li G, Aoki Y (2024). Multipath mitigation for GPS/Galileo/BDS-3 precise point positioning with overlap-frequency signals. *Satellite Navigation*,22(5). doi:[10.1186/s43020-024-00144-7](https://doi.org/10.1186/s43020-024-00144-7)
 * Guo J, Geng J (2025). Integer ambiguity validation through machine learning for precise point positioning. *Satellite Navigation*, 14(6). doi:[10.1186/s43020-025-00167-8](https://doi.org/10.1186/s43020-025-00167-8)
 
-PRIDE PPP-AR ver. 3.2 is available for:
+PRIDE PPP-AR ver. 3.3 is available for:
 
 1) Multi-GNSS data processing with GPS, GLONASS, Galileo, BDS-2/3 and QZSS
 2) All-frequency PPP-AR on any dual-frequency ionosphere-free combinations of GPS, Galileo, and BDS-2/3
@@ -40,8 +40,9 @@ PRIDE PPP-AR ver. 3.2 is available for:
 14) Timely data processing with rapid (RAP) products and real-time archived (RTS) products
 15) Multipath delay compensation based on Multipath Hemispherical Map model
 16) The use of AI to validate ambiguity resolution
+17) Fixing ambiguity with undifferenced constraint
 
-The improvements made in PRIDE PPP-AR version 3.2 include:
+The improvements made in PRIDE PPP-AR version 3.3 include:
 
 * Enable all-frequency PPP-AR on any dual-frequency ionosphere-free combinations
 * Employ the latest WUM0MGXRAP products to resolve ambiguities on new GNSS signals (L5/E6/E5b/E5B/B1C/B2a/B2)
@@ -65,7 +66,10 @@ The improvements made in PRIDE PPP-AR version 3.2 include:
 
 ## Version History
 
-See our [Change Log](https://github.com/PrideLab/PRIDE-PPPAR/blob/master/CHANGELOG.md) for detailed update history before version 3.2.
+See our [Change Log](https://github.com/PrideLab/PRIDE-PPPAR/blob/master/CHANGELOG.md) for detailed update history before version 3.3.
+
+### 2026-12-14 (v3.3.0)
+* `arsig` & `lsq`: Fixing ambiguity with undifferenced constraint to enable receiver clock alignment across day boundary
 
 ### 2026-12-09 (v3.2.14)
 * `tedit`: Fix a problem on multi-day processing
