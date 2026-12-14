@@ -6,7 +6,7 @@
 ##                                                                           ##
 ##  AUTHOR : PRIDE LAB      pride@whu.edu.cn                                 ##
 ##                                                                           ##
-##  VERSION: ver 3.2                                                         ##
+##  VERSION: ver 3.3                                                         ##
 ##                                                                           ##
 ##  DATE   : Apr-12, 2026                                                    ##
 ##                                                                           ##
@@ -58,7 +58,7 @@ readonly USECACHE=YES
 readonly USERTS=YES
 
 readonly SCRIPT_NAME="pdp3"
-readonly VERSION_NUM="3.2.14"
+readonly VERSION_NUM="3.3.0"
 
 ######################################################################
 ##                     System-specific Command                      ##
