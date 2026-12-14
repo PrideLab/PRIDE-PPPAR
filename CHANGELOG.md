@@ -3,7 +3,7 @@
 ## PRIDE PPP-AR version 3.3.0
 
 ### 2026-12-14 (v3.3.0)
-* `arsig` & `lsq`: Fixing ambiguity with undifferenced constraint to enable receiver clock alignment across day boundary
+* `arsig` & `lsq`: Fix ambiguity with undifferenced constraint to enable receiver clock alignment across day boundary
 
 ### 2026-12-09 (v3.2.14)
 * `tedit`: Fix a problem on multi-day processing
