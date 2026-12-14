@@ -875,7 +875,7 @@ ParseCmdArgs() { # purpose : parse command line into arguments
     # Check interval setting and start epoch time
     ts_sec=$(echo "$hms_s" | awk -F: '{print $1*3600 + $2*60 + $3}')
     next_sec=$(awk -v ts="$ts_sec" -v b="$interval" 'BEGIN{
-        print int((ts + b - 1e-9)/b)*b
+        print ts
     }')
     hms_s=$(awk -v t="$next_sec" 'BEGIN{
         h=int(t/3600)
