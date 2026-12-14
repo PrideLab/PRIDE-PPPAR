@@ -40,7 +40,7 @@ PRIDE PPP-AR ver. 3.3 is available for:
 14) Timely data processing with rapid (RAP) products and real-time archived (RTS) products
 15) Multipath delay compensation based on Multipath Hemispherical Map model
 16) The use of AI to validate ambiguity resolution
-17) Fixing ambiguity with undifferenced constraint
+17) Fix ambiguity with undifferenced constraint
 
 The improvements made in PRIDE PPP-AR version 3.3 include:
 
@@ -69,7 +69,7 @@ The improvements made in PRIDE PPP-AR version 3.3 include:
 See our [Change Log](https://github.com/PrideLab/PRIDE-PPPAR/blob/master/CHANGELOG.md) for detailed update history before version 3.3.
 
 ### 2026-12-14 (v3.3.0)
-* `arsig` & `lsq`: Fixing ambiguity with undifferenced constraint to enable receiver clock alignment across day boundary
+* `arsig` & `lsq`: Fix ambiguity with undifferenced constraint to enable receiver clock alignment across day boundary
 
 ### 2026-12-09 (v3.2.14)
 * `tedit`: Fix a problem on multi-day processing
