@@ -119,9 +119,6 @@ subroutine get_lsq_args(LCF, SITE, OB, SAT, IM)
   LCF%seslen = seslen
   call timinc(LCF%jd0, LCF%sod0, seslen, LCF%jd1, LCF%sod1)
 !
-!! get GLONASS channel number
-  call read_glschn(LCF%jd0, LCF%sod0, OB%glschn)
-!
 !! define file names
   call file_name(.false., 'orb', ' ', iy, imon, id, ih, LCF%flnorb)
   call file_name(.false., 'sck', ' ', iy, imon, id, ih, LCF%flnsck)

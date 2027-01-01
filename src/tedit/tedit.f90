@@ -412,6 +412,7 @@ program tedit
 !
 !! write rhd file for further processing
   if (flnrhd(1:1) .ne. ' ') then
+    call mark_glonass_arcs(nepo, jd0, ti, flag(:, MAXSAT_G+1:MAXSAT_G+MAXSAT_R))
     call write_diag_rpt(flnrhd, nepo, MAXSAT, stanam, jd0, ts, session_length, flag, interval, ctrunc_dbd)
   end if
 

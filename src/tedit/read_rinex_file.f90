@@ -75,7 +75,7 @@ subroutine read_rinex_file(flnrnx, tstart, sstart, session_length, interval, &
   integer*4     ichn, ieph, iepo, isat, ilast(MAXSAT)
   integer*4     ierr
   integer*4     iunit, iunit_next
-  integer*4     prn_int
+  integer*4     prn_int, last_channel(MAXSAT_R)
   integer*4     i0, ij, j, k
 ! function called
   integer*4     bds_system_class  ! BDS reconfiguration: system classification function
@@ -202,7 +202,6 @@ subroutine read_rinex_file(flnrnx, tstart, sstart, session_length, interval, &
 !            OB ----------------- o_file body structure
 ! **************************************************************************************** !
 50 continue
-    call read_glschn(jd0, tobs, OB%glschn)
     if (HD%ver .ge. 300) then
       call rdrnxoi3(iunit, jd0, tobs, dwnd, nprn, prn, HD, OB, bias, nbias_used, ierr)
     else
@@ -251,6 +250,7 @@ subroutine read_rinex_file(flnrnx, tstart, sstart, session_length, interval, &
     ti(iepo) = tobs
     if (OB%nprn .ne. 0) then
       ti(iepo) = ti(iepo) - timdif(jd0, tobs, OB%jd, OB%tsec)
+      call read_glschn(OB%jd, OB%tsec, OB%glschn)
     end if
     do ichn = 1, OB%nprn
       jj = OB%prn(ichn)
@@ -282,6 +282,17 @@ subroutine read_rinex_file(flnrnx, tstart, sstart, session_length, interval, &
       end if
       if (all(dabs(OB%obs(ichn, 1:4)) .gt. 1.d-3)) then
         flagall(iepo, j) = 0
+        if (jj(1:1) .eq. 'R') then
+          if (ilast(j) .ne. 0) then
+            if (OB%glschn(prn_int) .ne. last_channel(prn_int)) then
+              ! A different carrier is not a slip or a receiver clock jump.
+              ilast(j) = 0
+              obsval(0:1, :, j) = 0.d0
+              flagall(iepo, j) = set_flag(0, 'gap')
+            endif
+          endif
+          last_channel(prn_int) = OB%glschn(prn_int)
+        endif
         rangeval(1, j) = rangeval(2, j)
         rangeval(2, j) = range
         obsval(2, 2, j) = OB%obs(ichn, 1)*lam1(i0)  !! L1
@@ -423,8 +434,8 @@ subroutine read_rinex_file(flnrnx, tstart, sstart, session_length, interval, &
         !! Melbourne-Wubbena (N1 - N2)
         obs(iepo, j, 2) = (OB%obs(ichn, 1) - OB%obs(ichn, 2)) - &
                    (rg(i0)*OB%obs(ichn, 3) + OB%obs(ichn, 4))/(1.d0 + rg(i0))/lamw(i0)
-        !! ionosphere-free (pp37 LC)
-        obs(iepo, j, 3) = c1(i0)*OB%obs(ichn, 1) + rg(i0)*c2(i0)*OB%obs(ichn, 2)
+        !! ionosphere-free phase in metres, using this epoch's wavelength
+        obs(iepo, j, 3) = (c1(i0)*OB%obs(ichn, 1) + rg(i0)*c2(i0)*OB%obs(ichn, 2))*lam1(i0)
         if (use_brdeph) then
           ieph = 0
           call elevation(neph, ephem, jj, jd0, ti(iepo), x(iepo), y(iepo), z(iepo), elev, range, dtsat, vv, ieph, .false.)

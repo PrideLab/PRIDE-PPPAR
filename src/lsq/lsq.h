@@ -9,6 +9,7 @@ type prmt
   integer*4 iobs,iobs_G,iobs_R,iobs_E,iobs_C,iobs_3,iobs_J  !! number of observations 
   real*8 xsig,xrwl,xrms,xswl,mele    !! sigma of process & ambiguities
   integer*4 psat                     !! corresponding satellite id
+  integer*4 glschn                   !! GLONASS frequency channel for this ambiguity arc
   real*8 ptime(2),ptbeg,ptend        !! living time span
   real*8 xini,xcor                   !! a priori value & correction
   real*8 map,rw,zw                   !! process noise
