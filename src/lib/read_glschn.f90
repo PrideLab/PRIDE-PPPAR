@@ -37,7 +37,9 @@ subroutine read_glschn(mjd, sod, glschn)
   integer*4 isat, chn
   integer*4 year0, doy0, sod0
   integer*4 year1, doy1, sod1
-  real*8 mjd0, mjd1
+  real*8 mjd0, mjd1, epoch
+  real*8, save :: valid_from = 0.d0, valid_until = 0.d0
+  integer*4, save :: channels(MAXSAT_R)
   character*256 fchn
   character*256 line
   character*3 svn
@@ -47,6 +49,13 @@ subroutine read_glschn(mjd, sod, glschn)
   integer*4 modified_julday
 !
 !! read sat_parameters
+  epoch = mjd + sod/86400.d0
+  if (epoch .ge. valid_from .and. epoch .lt. valid_until) then
+    glschn = channels
+    return
+  endif
+  valid_from = epoch
+  valid_until = huge(epoch)
   fchn = 'sat_parameters'
   lfnchn = get_valid_unit(10)
   open(lfnchn, file=fchn, status='old', iostat=ierr)
@@ -79,7 +88,13 @@ subroutine read_glschn(mjd, sod, glschn)
         else
           mjd1 = modified_julday(doy1, 0, year1) + sod1/864.d2
         endif
-        if (mjd+sod/864.d2 .lt. mjd0 .or. mjd+sod/864.d2 .gt. mjd1) cycle
+        if (epoch .lt. mjd0) then
+          valid_until = min(valid_until, mjd0)
+          cycle
+        endif
+        if (epoch .gt. mjd1) cycle
+        ! End times are inclusive: rescan at the boundary, not after it.
+        valid_until = min(valid_until, mjd1)
         glschn(isat) = chn
       enddo
     endif
@@ -103,6 +118,7 @@ subroutine read_glschn(mjd, sod, glschn)
       glschn(isat) = 99999
     endif
   enddo
+  channels = glschn
   close(lfnchn)
   return
 

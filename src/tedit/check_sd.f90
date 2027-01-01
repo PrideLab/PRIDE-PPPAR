@@ -37,9 +37,6 @@ subroutine check_sd(lfnsd, neph, ephem, ndgr, niter, mepo, nstep, x, y, z, inter
   include '../header/brdeph.h'
   include 'data_flag.h'
 
-! common
-  integer*4     idxfrq(MAXSYS, 2)
-  common        idxfrq
 ! parameter
   integer*4     lfnsd
   integer*4     neph
@@ -56,9 +53,8 @@ subroutine check_sd(lfnsd, neph, ephem, ndgr, niter, mepo, nstep, x, y, z, inter
 ! local
   logical*1     found, ref_ok, lwrite
   integer*4     i, i0, i1, j, k
-  integer*4     isys, iG, istart, istop, iepo, kobs, ierr, jeph, jepo, isat, iref
+  integer*4     istart, istop, iepo, kobs, ierr, jeph, jepo, isat, iref
   integer*4     ngood, nsd, njump
-  integer*4     prn_int
   integer*4     ichecked(nepo, MAXSAT), jump(nepo*10, 4)
   integer*4     nobs_epoch(nepo), nobsprn(MAXSAT), nobsflg(MAXSAT)
   integer*4     flglg(nepo), flglc(nepo), flglgref(nepo)
@@ -67,9 +63,6 @@ subroutine check_sd(lfnsd, neph, ephem, ndgr, niter, mepo, nstep, x, y, z, inter
   real*8        vlc(nepo), vlg(nepo), vlgref(nepo)
   real*8        rmslg(MAXSAT), rmslc(MAXSAT)
   real*8        dtsat, elev, dummy, a0
-  real*8        lam1(MAXSYS)
-  real*8        FREQ1_R(-50:50), FREQ2_R(-50:50)
-  integer*4     glschn(MAXSAT_R)
   character*3   prn0(MAXSAT)
   logical*1     lonlyG, lfound
 ! function called
@@ -81,13 +74,6 @@ subroutine check_sd(lfnsd, neph, ephem, ndgr, niter, mepo, nstep, x, y, z, inter
   lwrite = .true.
   if (lfnsd .eq. 0) lfnsd = 6
   if (lfnsd .lt. 0) lwrite = .false.
-  call read_glschn(jd0, ti(1), glschn)
-  iG = index(GNSS_PRIO, "G")
-  do i0 = 1, MAXSYS
-    i1 = idxfrq(i0, 1)
-    lam1(i0) = VLIGHT/FREQ_SYS(i1, i0)
-  end do
-  call frequency_glonass(FREQ1_R, FREQ2_R)
   call prn_matbld(prn0)
   ierr = 0
 !! find out first and last epoch with enough data
@@ -241,11 +227,6 @@ subroutine check_sd(lfnsd, neph, ephem, ndgr, niter, mepo, nstep, x, y, z, inter
       if ('C' .eq. prn0(isat)(1:1)) then
         cycle
       end if
-      isys = index(GNSS_PRIO, prn0(isat)(1:1))
-      if ('R' .eq. prn0(isat)(1:1)) then
-        read (prn0(isat), '(1x,i2)') prn_int
-        lam1(isys) = VLIGHT/FREQ1_R(glschn(prn_int))
-      end if
       if (nobsprn(isat) .gt. ndgr + 2 .and. isat .ne. iref) then
         jeph = 0
         nsd = 0
@@ -257,7 +238,7 @@ subroutine check_sd(lfnsd, neph, ephem, ndgr, niter, mepo, nstep, x, y, z, inter
             call elevation(neph, ephem, prn0(isat), jd0, ti(k), x(k), y(k), z(k), elev, range(jepo), dtsat, dummy, jeph, .true.)
             range(jepo) = range(jepo) - dtsat
             !! LC single-difference = troposphere delay or ...
-            lc(jepo) = (obs(k, isat, 3)*lam1(isys) - range(jepo)) - (obs(k, iref, 3)*lam1(iG) - range_ref(jepo))
+            lc(jepo) = (obs(k, isat, 3) - range(jepo)) - (obs(k, iref, 3) - range_ref(jepo))
             if (lwrite) write (lfnsd, '(i6,f15.3)') k, lc(jepo)
             flglc(jepo) = 1
             if (istrue(flagall(k, isat), 'good') .and. istrue(flagall(k, iref), 'good')) then

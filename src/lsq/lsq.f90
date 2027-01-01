@@ -70,7 +70,6 @@ program lsq
   character*3   temprn
   character*20  antnum
 !! GLONASS
-  integer*4     frequency_glo_nu, prn_int
   real*8        FREQ1_R(-50:50), FREQ2_R(-50:50)
 !
 !! function called
@@ -279,6 +278,7 @@ program lsq
       write (*, '(a)') '###WARNING(lsq): no more data to be processed'
       exit
     end if
+    if (index_r(1) .ne. 0 .and. OB%nprn .ne. 0) call read_glschn(OB%jd, OB%tsec, OB%glschn)
     call read_obsrhd(jd, sod, LCF%nprn, LCF%prn, OB)
     if (SITE%lfnjmp .ne. 0) call read_clkjmp(jd, sod, SITE%lfnjmp, LCF%nprn, OB)
 !
@@ -588,9 +588,7 @@ program lsq
         i0 = index(GNSS_PRIO, LCF%prn(PM(ipar)%psat)(1:1))
         freq = FREQ_SYS(idxfrq(i0, 1), i0)
       else
-        read (LCF%prn(PM(ipar)%psat), '(1x,i2)') prn_int
-        frequency_glo_nu = OB%glschn(prn_int)
-        freq = FREQ1_R(frequency_glo_nu)
+        freq = FREQ1_R(PM(ipar)%glschn)
       end if
       write (lfnamb, '(a4,2f22.6,2f18.10,2f9.4,f6.1)') &
         LCF%prn(PM(ipar)%psat), (PM(ipar)%xini + PM(ipar)%xcor)*freq/VLIGHT, PM(ipar)%xrwl, &

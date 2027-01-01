@@ -44,7 +44,7 @@ subroutine lsq_add_newamb(jd, sod, name, LCF, OB, NM, PM)
   type(prmt) PM(1:*)
 !
 !! local
-  integer*4 i, j, iy, imon, id, ih, im, isat, ipar, nbias, ierr
+  integer*4 i, j, iy, imon, id, ih, im, isat, ipar, nbias, ierr, slot
   real*8 sec, ambini, rwini
 !
 !! function called
@@ -83,6 +83,10 @@ subroutine lsq_add_newamb(jd, sod, name, LCF, OB, NM, PM)
       PM(NM%ipm + nbias)%iobs_3 = 0
       PM(NM%ipm + nbias)%iobs_J = 0
       PM(NM%ipm + nbias)%psat = isat
+      if (LCF%prn(isat)(1:1) .eq. 'R') then
+        read (LCF%prn(isat), '(1x,i2)') slot
+        PM(NM%ipm + nbias)%glschn = OB%glschn(slot)
+      endif
       PM(NM%ipm + nbias)%ptime(1:2) = 0.d0
       PM(NM%ipm + nbias)%xini = 0.d0
       PM(NM%ipm + nbias)%xcor = 0.d0
