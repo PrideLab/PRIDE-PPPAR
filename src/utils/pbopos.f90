@@ -296,17 +296,19 @@ program pbopos
     mqqxyz(3,2) = mqqxyz(2,3)
     call matmpy(rotmat, mqqxyz, mqqenu, 3, 3, 3)
     call matmpy(mqqenu, tsqrot, mqqenu, 3, 3, 3)
-    !! cov to corr
-    stdxyz = sqrt(stdxyz) * sigma0
+    !! Correlations use the cofactors; sigma0 only scales the standard deviations.
+    stdxyz = sqrt(stdxyz)
     covxyz(1) = covxyz(1)/stdxyz(1)/stdxyz(2)
     covxyz(2) = covxyz(2)/stdxyz(1)/stdxyz(3)
     covxyz(3) = covxyz(3)/stdxyz(2)/stdxyz(3)
     do i = 1, 3
-      stdenu(i) = sqrt(mqqenu(i,i)) * sigma0
+      stdenu(i) = sqrt(mqqenu(i,i))
     end do
     covenu(1) = mqqenu(1,2)/stdenu(1)/stdenu(2)
     covenu(2) = mqqenu(1,3)/stdenu(1)/stdenu(3)
     covenu(3) = mqqenu(2,3)/stdenu(2)/stdenu(3)
+    stdxyz = stdxyz * sigma0
+    stdenu = stdenu * sigma0
     write (lfnpbo, '(1x,a15,1x,f10.4,3(1x,f14.5),3(1x,f8.5),3(1x,f6.3),3x,'// &
       '2(1x,f15.10),1x,f10.5,2x,3(1x,f9.5),2x,3(1x,f8.5),3(1x,f6.3),1x,a)')   &
       current_epoch, fjd, tmpxyz(1:3), stdxyz(1:3), covxyz(1:3),              &
